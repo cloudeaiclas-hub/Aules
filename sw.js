@@ -1,6 +1,8 @@
-const CACHE = "aules-v2";
+const CACHE = "aules-v3";
 const SHELL = [
   "./index.html",
+  "./horario.html",
+  "./horario.png",
   "./manifest.webmanifest",
   "./apple-hig-tokens.css",
   "./icon.svg",
