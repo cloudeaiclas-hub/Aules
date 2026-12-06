@@ -1,5 +1,12 @@
-const CACHE = "aules-v1";
-const SHELL = ["./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
+const CACHE = "aules-v2";
+const SHELL = [
+  "./index.html",
+  "./manifest.webmanifest",
+  "./apple-hig-tokens.css",
+  "./icon.svg",
+  "./icon-192.png",
+  "./icon-512.png",
+];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
