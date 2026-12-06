@@ -265,6 +265,7 @@
 
   .foot{margin:26px 0 10px;text-align:center;font-size:var(--hig-ios-footnote-size);color:var(--label-2)}
   .foot a{color:var(--accent);text-decoration:none}
+  .foot .ver{color:var(--label-3)}
 
   :where(a,button,input):focus-visible{outline:3px solid rgb(var(--hig-blue) / .6);outline-offset:2px}
 
@@ -363,7 +364,7 @@
 
   <div class="foot">
     <a href="https://aules.edu.gva.es/fp/" target="_blank" rel="noopener">Abrir Aules</a>
-    · datos privados, enlace no indexado
+    · datos privados, enlace no indexado · <span class="ver">v5</span>
   </div>
 </div>
 
@@ -642,7 +643,16 @@ document.addEventListener("click", (e)=>{
   renderAll();
 });
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+if ("serviceWorker" in navigator){
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("./sw.js").then(r=>r.update()).catch(()=>{});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", ()=>{
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    location.reload();
+  });
+}
 
 load(false);
 </script>
