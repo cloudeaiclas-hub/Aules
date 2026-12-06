@@ -1,4 +1,4 @@
-const CACHE = "aules-v3";
+const CACHE = "aules-v4";
 const SHELL = [
   "./index.html",
   "./horario.html",
