@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex, nofollow">
+<title>Horario · Aules</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aules">
+<link rel="stylesheet" href="./apple-hig-tokens.css">
+<style>
+  :root{
+    --bg: rgb(var(--hig-gray-6));
+    --card: #ffffff;
+    --label: #000000;
+    --label-2: rgba(60,60,67,.6);
+    --label-3: rgba(60,60,67,.3);
+    --sep: rgba(60,60,67,.18);
+    --fill: rgba(118,118,128,.12);
+    --accent: rgb(var(--hig-blue));
+  }
+  :root[data-theme="dark"]{
+    --bg: #000000;
+    --card: rgb(var(--hig-gray-6));
+    --label: #ffffff;
+    --label-2: rgba(235,235,245,.6);
+    --label-3: rgba(235,235,245,.3);
+    --sep: rgba(84,84,88,.6);
+    --fill: rgba(118,118,128,.24);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:var(--bg);-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--label);
+    font-family:var(--hig-font-system);
+    font-size:var(--hig-ios-body-size);line-height:var(--hig-ios-body-leading);
+    letter-spacing:var(--hig-ios-body-tracking);
+    padding:calc(12px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  header{display:flex;align-items:center;gap:12px;padding:4px 2px 14px}
+  .back{
+    width:44px;height:44px;flex:0 0 auto;display:grid;place-items:center;
+    border-radius:50%;background:var(--fill);color:var(--accent);text-decoration:none
+  }
+  .back:active{transform:scale(.9)}
+  .back svg{width:22px;height:22px}
+  .titles{flex:1;min-width:0}
+  .kicker{
+    margin:0;font-size:var(--hig-ios-caption-2-size);line-height:1.2;font-weight:600;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--label-2)
+  }
+  h1{
+    margin:1px 0 0;font-size:var(--hig-ios-title-1-size);line-height:var(--hig-ios-title-1-leading);
+    font-weight:700;letter-spacing:var(--hig-ios-title-1-tracking)
+  }
+  .paper{
+    display:block;background:#fff;border-radius:16px;overflow:hidden;
+    box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 28px rgba(0,0,0,.06);
+    border:1px solid var(--sep)
+  }
+  .paper img{display:block;width:100%;height:auto}
+  .hint{
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    margin:14px 2px 0;font-size:var(--hig-ios-footnote-size);
+    line-height:var(--hig-ios-footnote-leading);color:var(--label-2)
+  }
+  .hint svg{width:15px;height:15px;flex:0 0 auto}
+  .foot{margin:26px 0 0;text-align:center;font-size:var(--hig-ios-footnote-size);color:var(--label-3)}
+  :where(a):focus-visible{outline:3px solid rgb(var(--hig-blue) / .6);outline-offset:3px}
+  @media (prefers-reduced-motion: reduce){*{transition:none !important}}
+  @media (prefers-color-scheme: dark){
+    .paper{box-shadow:0 1px 2px rgba(0,0,0,.5),0 12px 30px rgba(0,0,0,.3)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="./index.html" aria-label="Volver">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="titles">
+      <p class="kicker">2CFMIL · Curso 2026-27</p>
+      <h1>Horario</h1>
+    </div>
+  </header>
+
+  <a class="paper" href="./horario.png" target="_blank" rel="noopener" aria-label="Abrir el horario a tamaño completo">
+    <img src="./horario.png" alt="Horario semanal del grupo 2CFMIL: de lunes a viernes, de 8:10 a 14:05, con las asignaturas y el aula">
+  </a>
+
+  <p class="hint">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg>
+    Toca la imagen para ampliarla
+  </p>
+
+  <p class="foot">Horario orientativo · puede cambiar</p>
+</div>
+<script>
+  const dark = window.matchMedia("(prefers-color-scheme: dark)");
+  const apply = () => {
+    document.documentElement.dataset.theme = dark.matches ? "dark" : "light";
+    document.documentElement.style.colorScheme = dark.matches ? "dark" : "light";
+  };
+  apply();
+  if (dark.addEventListener) dark.addEventListener("change", apply);
+</script>
+</body>
+</html>
