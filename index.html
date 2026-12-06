@@ -256,6 +256,14 @@
     font-size:var(--hig-ios-body-size);line-height:1.4
   }
   .sheet textarea:focus{outline:none;border-color:var(--label-3)}
+  .sheet input{
+    width:100%;min-height:44px;border:1px solid var(--sep);border-radius:12px;
+    padding:0 12px;margin-bottom:8px;background:var(--bg);color:var(--label);font:inherit;
+    font-size:var(--hig-ios-subhead-size)
+  }
+  .sheet input:focus{outline:none;border-color:var(--label-3)}
+  .sheet .msg{margin:0 0 8px;font-size:var(--hig-ios-footnote-size);color:var(--label-2);line-height:1.35}
+  .sheet .msg.bad{color:var(--danger)}
   .sheet .row{display:flex;gap:8px;margin-top:12px}
   .sheet .row button{
     flex:1;min-height:44px;border-radius:12px;border:1px solid var(--sep);
@@ -404,8 +412,9 @@
 
   <div class="foot">
     <a href="https://aules.edu.gva.es/fp/" target="_blank" rel="noopener">Abrir Aules</a>
-    · <span class="ver">v8</span>
-    <a href="#" id="forceUpdate">Actualizar app</a>
+    · <span class="ver">v9</span>
+    · <a href="#" id="syncOpen">Sincronizar</a>
+    · <a href="#" id="forceUpdate">Actualizar app</a>
   </div>
 </div>
 
@@ -418,6 +427,18 @@
   <div class="row">
     <button class="danger" id="sheetDel" hidden>Borrar</button>
     <button class="primary" id="sheetSave">Guardar</button>
+  </div>
+</div>
+
+<div class="sheet" id="syncSheet" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+  <div class="grab"></div>
+  <h2 id="syncTitle">Sincronizar</h2>
+  <p class="msg" id="syncMsg">Sin conectar. Notas y casillas se quedan en este dispositivo.</p>
+  <input id="syncToken" type="password" placeholder="Token de GitHub (permiso gist)" autocomplete="off" spellcheck="false">
+  <input id="syncCode" type="text" placeholder="Código del gist (opcional)" autocomplete="off" spellcheck="false">
+  <div class="row">
+    <button class="danger" id="syncOff" hidden>Desconectar</button>
+    <button class="primary" id="syncSave">Conectar</button>
   </div>
 </div>
 
@@ -434,10 +455,22 @@ let view = "list";
 let calDate = new Date();
 let selectedDay = null;
 
-/* Completadas: se guardan solo en este dispositivo */
+/* Completadas y notas: en este dispositivo, con sincronización opcional (gist) */
 let DONE = new Set();
+let NOTES = {};
+const TS_DONE = {}, TS_NOTE = {};
 try { DONE = new Set(JSON.parse(localStorage.getItem("aules.done") || "[]").map(String)); } catch(e) {}
-function saveDone(){ try { localStorage.setItem("aules.done", JSON.stringify([...DONE])); } catch(e) {} }
+try { NOTES = JSON.parse(localStorage.getItem("aules.notes") || "{}") || {}; } catch(e) { NOTES = {}; }
+try { Object.assign(TS_DONE, JSON.parse(localStorage.getItem("aules.done.ts") || "{}")); } catch(e) {}
+try { Object.assign(TS_NOTE, JSON.parse(localStorage.getItem("aules.notes.ts") || "{}")); } catch(e) {}
+function saveStores(){
+  try {
+    localStorage.setItem("aules.done", JSON.stringify([...DONE]));
+    localStorage.setItem("aules.notes", JSON.stringify(NOTES));
+    localStorage.setItem("aules.done.ts", JSON.stringify(TS_DONE));
+    localStorage.setItem("aules.notes.ts", JSON.stringify(TS_NOTE));
+  } catch(e) {}
+}
 function isDone(t){ return DONE.has(String(t.id)); }
 
 /* Apariencia: sigue al sistema (HIG §19) */
@@ -496,10 +529,7 @@ function pastel(hex){
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
-/* Notas: se guardan en este dispositivo */
-let NOTES = {};
-try { NOTES = JSON.parse(localStorage.getItem("aules.notes") || "{}") || {}; } catch(e) { NOTES = {}; }
-function saveNotes(){ try { localStorage.setItem("aules.notes", JSON.stringify(NOTES)); } catch(e) {} }
+/* Notas: se guardan en este dispositivo (y en el gist si está conectado) */
 function noteOf(t){ return String(NOTES[String(t.id)] || "").trim(); }
 
 function tasksOf(){ return filter === "all" ? DATA.tasks : DATA.tasks.filter(t => t.course === filter); }
@@ -690,9 +720,10 @@ async function load(force){
     if (j && Array.isArray(j.tasks) && j.tasks.length){
       const ids = new Set(j.tasks.map(t=>String(t.id)));
       const pruned = [...DONE].filter(id=>ids.has(id));
-      if (pruned.length !== DONE.size){ DONE = new Set(pruned); saveDone(); }
+      if (pruned.length !== DONE.size){ DONE = new Set(pruned); saveStores(); }
     }
     renderAll();
+    if (syncOn()) syncPull(true);
   } catch(e){
     $("#updated").innerHTML = `No se pudo cargar <span class="stale">(sin conexión)</span>`;
   }
@@ -725,14 +756,26 @@ document.addEventListener("click", (e)=>{
   e.preventDefault();
   e.stopPropagation();
   const id = btn.dataset.id;
-  if (DONE.has(id)) DONE.delete(id); else DONE.add(id);
-  saveDone();
+  const on = !DONE.has(id);
+  if (on) DONE.add(id); else DONE.delete(id);
+  TS_DONE[id] = on ? Date.now() : -Date.now();
+  saveStores();
+  queuePush();
   if (navigator.vibrate) navigator.vibrate(8);
   renderAll();
 });
 
-/* ---------- Hoja de nota ---------- */
+/* ---------- Hojas ---------- */
 let noteTask = null;
+function openPanel(el){
+  $("#scrim").classList.add("on");
+  el.classList.add("on");
+}
+function closePanels(){
+  $("#scrim").classList.remove("on");
+  document.querySelectorAll(".sheet.on").forEach(s => s.classList.remove("on"));
+  noteTask = null;
+}
 function openSheet(id){
   const t = DATA.tasks.find(x => String(x.id) === String(id));
   if (!t) return;
@@ -741,28 +784,164 @@ function openSheet(id){
   $("#sheetSub").textContent = t.name;
   $("#sheetText").value = cur;
   $("#sheetDel").hidden = !cur.trim();
-  $("#scrim").classList.add("on");
-  $("#sheet").classList.add("on");
+  openPanel($("#sheet"));
 }
-function closeSheet(){
-  $("#scrim").classList.remove("on");
-  $("#sheet").classList.remove("on");
-  noteTask = null;
-}
-$("#scrim").onclick = closeSheet;
+$("#scrim").onclick = closePanels;
 $("#sheetSave").onclick = () => {
   if (!noteTask) return;
   const id = String(noteTask.id);
   const v = $("#sheetText").value.trim();
   if (v) NOTES[id] = v; else delete NOTES[id];
-  saveNotes(); closeSheet(); renderAll();
+  TS_NOTE[id] = Date.now();
+  saveStores(); queuePush(); closePanels(); renderAll();
 };
 $("#sheetDel").onclick = () => {
   if (!noteTask) return;
-  delete NOTES[String(noteTask.id)];
-  saveNotes(); closeSheet(); renderAll();
+  const id = String(noteTask.id);
+  delete NOTES[id];
+  TS_NOTE[id] = Date.now();
+  saveStores(); queuePush(); closePanels(); renderAll();
 };
-addEventListener("keydown", (e)=>{ if (e.key === "Escape") closeSheet(); });
+addEventListener("keydown", (e)=>{ if (e.key === "Escape") closePanels(); });
+
+/* ---------- Sincronización: gist secreto de GitHub ---------- */
+const GH = "https://api.github.com";
+const SYNC_FILE = "aules-sync.json";
+let SYNC = { token: "", gist: "", last: 0 };
+try { SYNC = Object.assign(SYNC, JSON.parse(localStorage.getItem("aules.sync") || "{}")); } catch(e) {}
+function saveSync(){ try { localStorage.setItem("aules.sync", JSON.stringify(SYNC)); } catch(e) {} }
+function syncOn(){ return !!(SYNC.token && SYNC.gist); }
+function ghHeaders(){
+  return { "Authorization": "token " + SYNC.token, "Accept": "application/vnd.github+json", "Content-Type": "application/json" };
+}
+function syncMsg(text, bad){
+  const el = $("#syncMsg");
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle("bad", !!bad);
+}
+function hace(ts){
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 1) return "ahora mismo";
+  if (m < 60) return "hace " + m + " min";
+  const h = Math.floor(m / 60);
+  return h < 24 ? "hace " + h + " h" : "hace " + Math.floor(h/24) + " d";
+}
+function syncInfo(){
+  if (!syncOn()) syncMsg("Sin conectar. Notas y casillas se quedan en este dispositivo.");
+  else syncMsg("Conectado · " + (SYNC.last ? hace(SYNC.last) : "pendiente") + " · código " + SYNC.gist);
+  $("#syncToken").value = SYNC.token;
+  $("#syncCode").value = SYNC.gist;
+  $("#syncOff").hidden = !syncOn();
+}
+function buildState(){
+  const done = {}, notes = {};
+  for (const id of DONE) done[id] = Math.abs(TS_DONE[id] || 0);
+  for (const [id, ts] of Object.entries(TS_DONE)) if (!DONE.has(id) && ts) done[id] = -Math.abs(ts);
+  for (const [id, t] of Object.entries(NOTES)) if (t) notes[id] = { t, ts: Math.abs(TS_NOTE[id] || 0) };
+  for (const [id, ts] of Object.entries(TS_NOTE)) if (!NOTES[id] && ts) notes[id] = { t: "", ts: Math.abs(ts) };
+  return { v: 1, done, notes };
+}
+function applyState(remote){
+  if (!remote || typeof remote !== "object") return false;
+  let changed = false;
+  for (const [id, raw] of Object.entries(remote.done || {})){
+    const ts = Math.abs(Number(raw) || 0);
+    if (!ts || ts <= Math.abs(TS_DONE[id] || 0)) continue;
+    if (Number(raw) > 0){
+      TS_DONE[id] = ts;
+      if (!DONE.has(id)){ DONE.add(id); changed = true; }
+    } else {
+      TS_DONE[id] = -ts;
+      if (DONE.has(id)){ DONE.delete(id); changed = true; }
+    }
+  }
+  for (const [id, o] of Object.entries(remote.notes || {})){
+    if (!o) continue;
+    const ts = Math.abs(Number(o.ts) || 0);
+    if (!ts || ts <= Math.abs(TS_NOTE[id] || 0)) continue;
+    TS_NOTE[id] = ts;
+    const text = String(o.t || "");
+    if (text){
+      if (NOTES[id] !== text){ NOTES[id] = text; changed = true; }
+    } else if (id in NOTES){ delete NOTES[id]; changed = true; }
+  }
+  if (changed) saveStores();
+  return changed;
+}
+async function syncPull(silent){
+  if (!syncOn()) return false;
+  try {
+    const r = await fetch(GH + "/gists/" + SYNC.gist, { headers: ghHeaders(), cache: "no-store" });
+    if (!r.ok){ if (!silent) syncMsg("No se pudo leer (" + r.status + ")", true); return false; }
+    const j = await r.json();
+    const f = j.files && j.files[SYNC_FILE];
+    let content = f && f.content;
+    if (f && f.truncated && f.raw_url) content = await (await fetch(f.raw_url)).text();
+    if (content) applyState(JSON.parse(content));
+    SYNC.last = Date.now(); saveSync();
+    if ($("#syncSheet").classList.contains("on")) syncInfo();
+    renderAll();
+    return true;
+  } catch(e){
+    if (!silent) syncMsg("Sin conexión o datos no válidos.", true);
+    return false;
+  }
+}
+async function syncPush(silent){
+  if (!syncOn()) return false;
+  try {
+    const r = await fetch(GH + "/gists/" + SYNC.gist, {
+      method: "PATCH",
+      headers: ghHeaders(),
+      body: JSON.stringify({ files: { [SYNC_FILE]: { content: JSON.stringify(buildState()) } } })
+    });
+    if (!r.ok){ if (!silent) syncMsg("No se pudo guardar (" + r.status + ")", true); return false; }
+    SYNC.last = Date.now(); saveSync();
+    if ($("#syncSheet").classList.contains("on")) syncInfo();
+    return true;
+  } catch(e){
+    if (!silent) syncMsg("Sin conexión.", true);
+    return false;
+  }
+}
+let pushTimer = null;
+function queuePush(){
+  if (!syncOn()) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => syncPush(true), 1200);
+}
+$("#syncOpen").onclick = (e) => { e.preventDefault(); syncInfo(); openPanel($("#syncSheet")); };
+$("#syncOff").onclick = () => {
+  SYNC = { token: "", gist: "", last: 0 };
+  saveSync(); syncInfo();
+};
+$("#syncSave").onclick = async () => {
+  const tk = $("#syncToken").value.trim();
+  const code = $("#syncCode").value.trim();
+  if (!tk){ syncMsg("Pega un token de GitHub con permiso gist.", true); return; }
+  SYNC.token = tk; SYNC.gist = code; saveSync();
+  syncMsg("Conectando…");
+  if (!SYNC.gist){
+    try {
+      const r = await fetch(GH + "/gists", { method: "POST", headers: ghHeaders(), body: JSON.stringify({
+        description: "Aules · notas y completadas",
+        public: false,
+        files: { [SYNC_FILE]: { content: JSON.stringify(buildState()) } }
+      })});
+      const j = await r.json();
+      if (!r.ok){ SYNC.token = ""; saveSync(); syncMsg(j.message || ("Error " + r.status), true); return; }
+      SYNC.gist = j.id; saveSync();
+    } catch(e){
+      SYNC.token = ""; saveSync(); syncMsg("Sin conexión.", true); return;
+    }
+  }
+  const ok = await syncPull(true);
+  if (ok) await syncPush(true);
+  syncInfo();
+  if (!ok) syncMsg("No se pudo leer el gist. Revisa el token y el código.", true);
+};
+addEventListener("visibilitychange", () => { if (!document.hidden) syncPull(true); });
 
 async function forceUpdate(){
   try {
