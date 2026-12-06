@@ -1,4 +1,4 @@
-const CACHE = "aules-v6";
+const CACHE = "aules-v7";
 const SHELL = [
   "./index.html",
   "./horario.html",
@@ -15,16 +15,11 @@ self.addEventListener("install", (e) => {
 });
 
 self.addEventListener("activate", (e) => {
-  e.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
-    await self.clients.claim();
-    // Recarga las pestañas abiertas para que estrenen la versión nueva al momento.
-    const clients = await self.clients.matchAll({ type: "window" });
-    for (const client of clients) {
-      try { await client.navigate(client.url); } catch (err) { /* pestaña cerrada */ }
-    }
-  })());
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener("fetch", (e) => {
