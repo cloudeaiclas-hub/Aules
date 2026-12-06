@@ -1,0 +1,216 @@
+{
+  "updated": "2026-12-06T18:34:27+01:00",
+  "student": "Aules | Proyectos",
+  "group": "2CFMIL",
+  "source": "https://aules.edu.gva.es/fp/",
+  "tasks": [
+    {
+      "id": "11484686",
+      "name": "OPC1_Webmin",
+      "course": "Sistemes operatius en xarxa",
+      "color": "#0080FF",
+      "due": "2026-10-31T23:59+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11484686"
+    },
+    {
+      "id": "11861319",
+      "name": "Entrega Actividad 1",
+      "course": "Sostenibilitat aplicada",
+      "color": "#FF8080",
+      "due": "2026-11-03T23:59+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11861319"
+    },
+    {
+      "id": "11561707",
+      "name": "Còpies seguretat programades",
+      "course": "Seguretat informàtica",
+      "color": "#80FFFF",
+      "due": "2026-11-04T23:59+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11561707"
+    },
+    {
+      "id": "11946666",
+      "name": "La segmentació del mercat per l'edat: Anàlisi dels grups de clients",
+      "course": "Itinerari per a l'ocupabilitat II",
+      "color": "#96DC96",
+      "due": "2026-11-15T23:59+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11946666"
+    },
+    {
+      "id": "12090126",
+      "name": "Reflexió PEL (2)",
+      "course": "Servicis en xarxa",
+      "color": "#F0F0C8",
+      "due": "2026-11-23T23:59+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=12090126"
+    },
+    {
+      "id": "12021691",
+      "name": "Activitats - 16",
+      "course": "Aplicacions web",
+      "color": "#B4B464",
+      "due": "2026-12-01T11:00+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=12021691"
+    },
+    {
+      "id": "12021704",
+      "name": "Activitats - 17",
+      "course": "Aplicacions web",
+      "color": "#B4B464",
+      "due": "2026-12-03T09:10+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=12021704"
+    },
+    {
+      "id": "11484687",
+      "name": "OPC2_VPN_EscriptoriRemot",
+      "course": "Sistemes operatius en xarxa",
+      "color": "#0080FF",
+      "due": "2026-12-05T23:59+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11484687"
+    },
+    {
+      "id": "11561498",
+      "name": "MAIL: Resum oral en anglès",
+      "course": "Servicis en xarxa",
+      "color": "#F0F0C8",
+      "due": "2026-12-07T23:59+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11561498"
+    },
+    {
+      "id": "12088788",
+      "name": "Actividad 1: ¿Es sostenible tu profesión?",
+      "course": "Sostenibilitat aplicada",
+      "color": "#FF8080",
+      "due": "2026-12-08T00:00+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=12088788"
+    },
+    {
+      "id": "11561710",
+      "name": "Monitorització",
+      "course": "Seguretat informàtica",
+      "color": "#80FFFF",
+      "due": "2026-12-16T23:59+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11561710"
+    },
+    {
+      "id": "11485619",
+      "name": "OPC4_Python_vboxmanage",
+      "course": "Mòdul optatiu",
+      "color": "#64AA96",
+      "due": "2026-12-21T23:59+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11485619"
+    },
+    {
+      "id": "11561500",
+      "name": "Servidor mail",
+      "course": "Servicis en xarxa",
+      "color": "#F0F0C8",
+      "due": "2027-01-10T02:38+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11561500"
+    },
+    {
+      "id": "12087944",
+      "name": "EL QUE FALTA",
+      "course": "Aplicacions web",
+      "color": "#B4B464",
+      "due": null,
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=12087944"
+    },
+    {
+      "id": "11415779",
+      "name": "PF · Entrega",
+      "course": "Aplicacions web",
+      "color": "#B4B464",
+      "due": null,
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11415779"
+    },
+    {
+      "id": "11415764",
+      "name": "U02 · Entrega",
+      "course": "Aplicacions web",
+      "color": "#B4B464",
+      "due": null,
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11415764"
+    },
+    {
+      "id": "11415924",
+      "name": "U02 · Entrega",
+      "course": "Projecte intermodular",
+      "color": "#FFFF64",
+      "due": null,
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11415924"
+    },
+    {
+      "id": "11415767",
+      "name": "U03 · Entrega",
+      "course": "Aplicacions web",
+      "color": "#B4B464",
+      "due": null,
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11415767"
+    },
+    {
+      "id": "11415927",
+      "name": "U03 · Entrega",
+      "course": "Projecte intermodular",
+      "color": "#FFFF64",
+      "due": null,
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11415927"
+    },
+    {
+      "id": "11415770",
+      "name": "U04 · Entrega",
+      "course": "Aplicacions web",
+      "color": "#B4B464",
+      "due": null,
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11415770"
+    },
+    {
+      "id": "11415796",
+      "name": "U04 · Entrega",
+      "course": "Digitalització aplicada",
+      "color": "#80FF80",
+      "due": null,
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11415796"
+    },
+    {
+      "id": "11415930",
+      "name": "U04 · Entrega",
+      "course": "Projecte intermodular",
+      "color": "#FFFF64",
+      "due": null,
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11415930"
+    },
+    {
+      "id": "11415773",
+      "name": "U05 · Entrega",
+      "course": "Aplicacions web",
+      "color": "#B4B464",
+      "due": null,
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11415773"
+    },
+    {
+      "id": "11415799",
+      "name": "U05 · Entrega",
+      "course": "Digitalització aplicada",
+      "color": "#80FF80",
+      "due": null,
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11415799"
+    },
+    {
+      "id": "11415933",
+      "name": "U05 · Entrega",
+      "course": "Projecte intermodular",
+      "color": "#FFFF64",
+      "due": null,
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11415933"
+    },
+    {
+      "id": "11415776",
+      "name": "U06 · Entrega",
+      "course": "Aplicacions web",
+      "color": "#B4B464",
+      "due": null,
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11415776"
+    }
+  ]
+}
