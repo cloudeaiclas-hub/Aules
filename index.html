@@ -159,13 +159,21 @@
   .dayhead span{font-size:var(--hig-ios-footnote-size);color:var(--label-3)}
 
   .task{
-    display:flex;align-items:center;gap:12px;
+    display:flex;align-items:center;
     background:var(--card);border-radius:var(--radius);
-    padding:13px 14px;margin-bottom:10px;text-decoration:none;color:inherit;
+    margin-bottom:10px;
     box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 22px rgba(0,0,0,.04);
     transition:transform .12s var(--ease),background .12s var(--ease)
   }
   .task:active{transform:scale(.98)}
+  .tasklink{
+    flex:1;min-width:0;display:flex;align-items:center;gap:12px;
+    padding:13px 14px;text-decoration:none;color:inherit
+  }
+  .task.is-done .tasklink{opacity:.6}
+  .task.is-done .title{text-decoration:line-through;text-decoration-thickness:1.5px;
+    text-decoration-color:var(--label-3)}
+  .task.is-done .time{color:var(--label-3);font-weight:400}
   .task .swatch{width:22px;height:22px;border-radius:50%;background:var(--c);flex:0 0 auto;
     box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
   .task .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
@@ -184,6 +192,24 @@
   .task .time.late{color:var(--danger);font-weight:600}
   .task .chev{flex:0 0 auto;color:var(--label-3);font-size:22px;line-height:1;
     font-weight:400;padding-left:2px}
+
+  /* casilla de completada */
+  .check{
+    flex:0 0 auto;width:44px;height:44px;margin-right:5px;padding:0;border:0;
+    display:grid;place-items:center;background:none;color:#fff;border-radius:50%;
+    cursor:pointer;-webkit-tap-highlight-color:transparent
+  }
+  .check .box{
+    width:28px;height:28px;border-radius:50%;border:2px solid var(--label-2);
+    display:grid;place-items:center;background:transparent;
+    transition:background .16s var(--ease),border-color .16s var(--ease),transform .12s var(--ease)
+  }
+  .check svg{width:16px;height:16px;opacity:0;transform:scale(.5);
+    transition:opacity .16s var(--ease),transform .16s var(--ease)}
+  .check[aria-checked="true"] .box{background:rgb(var(--hig-green));border-color:rgb(var(--hig-green))}
+  .check[aria-checked="true"] svg{opacity:1;transform:none}
+  .check:active .box{transform:scale(.9)}
+  .dayhead.done h2{color:rgb(var(--hig-green))}
 
   .empty{
     background:var(--card);border-radius:var(--radius);padding:26px 18px;text-align:center;
@@ -251,6 +277,7 @@
     :root[data-theme="dark"]{--label-2:rgba(255,255,255,.86);--sep:rgba(255,255,255,.5)}
     .task,.stat,.calcard{box-shadow:none;border:1px solid var(--sep)}
     .chip{border-color:var(--sep)}
+    .check .box{border-color:var(--label-2)}
   }
   @media (prefers-reduced-motion: reduce){
     *{animation:none !important;transition:none !important}
@@ -313,6 +340,7 @@
   <section class="view on" id="viewList">
     <div id="list"></div>
     <div id="noDateWrap"></div>
+    <div id="doneWrap"></div>
   </section>
 
   <section class="view" id="viewCal">
@@ -351,6 +379,12 @@ let filter = "all";
 let view = "list";
 let calDate = new Date();
 let selectedDay = null;
+
+/* Completadas: se guardan solo en este dispositivo */
+let DONE = new Set();
+try { DONE = new Set(JSON.parse(localStorage.getItem("aules.done") || "[]").map(String)); } catch(e) {}
+function saveDone(){ try { localStorage.setItem("aules.done", JSON.stringify([...DONE])); } catch(e) {} }
+function isDone(t){ return DONE.has(String(t.id)); }
 
 /* Apariencia: sigue al sistema (HIG §19) */
 const darkMQ = window.matchMedia("(prefers-color-scheme: dark)");
@@ -393,8 +427,9 @@ function renderChips(){
   for (const t of DATA.tasks){
     if (!seen.has(t.course)){ seen.set(t.course, t.color); courses.push({name:t.course,color:t.color,count:0}); }
   }
-  for (const t of DATA.tasks){ const c = courses.find(x=>x.name===t.course); if(c) c.count++; }
-  let html = `<button class="chip ${filter==='all'?'on':''}" data-f="all">Todas · ${DATA.tasks.length}</button>`;
+  for (const t of DATA.tasks){ if (isDone(t)) continue; const c = courses.find(x=>x.name===t.course); if(c) c.count++; }
+  const total = DATA.tasks.filter(t=>!isDone(t)).length;
+  let html = `<button class="chip ${filter==='all'?'on':''}" data-f="all">Todas · ${total}</button>`;
   for (const c of courses){
     const on = filter===c.name;
     html += `<button class="chip ${on?'on':''}" data-f="${esc(c.name)}" style="--c:${c.color};--ct:${textColor(c.color)}">
@@ -405,31 +440,43 @@ function renderChips(){
 }
 
 function renderStats(){
-  const total = DATA.tasks.length;
-  const late = DATA.tasks.filter(isLate).length;
+  const pending = DATA.tasks.filter(t=>!isDone(t));
+  const late = pending.filter(isLate).length;
   const weekEnd = new Date(); weekEnd.setDate(weekEnd.getDate()+7);
-  const week = DATA.tasks.filter(t=>{ const d=parseDate(t.due); return d && d>=startOfDay(new Date()) && d<=weekEnd; }).length;
-  $("#sPending").textContent = total;
+  const week = pending.filter(t=>{ const d=parseDate(t.due); return d && d>=startOfDay(new Date()) && d<=weekEnd; }).length;
+  $("#sPending").textContent = pending.length;
   $("#sLate").textContent = late;
   $("#sWeek").textContent = week;
 }
 
-function taskCard(t){
+function taskCard(t, done){
   const d = parseDate(t.due);
-  const late = isLate(t);
+  const late = isLate(t) && !done;
   const tc = textColor(t.color);
-  const when = d ? (late ? "Venció "+fmtShort(d)+" · "+fmtTime(d) : fmtShort(d)+" · "+fmtTime(d)) : "Sin fecha";
-  return `<a class="task" href="${esc(t.url)}" target="_blank" rel="noopener" style="--c:${t.color};--ct:${tc}">
-    <span class="swatch"></span>
-    <span class="body">
-      <span class="title">${esc(t.name)}</span>
-      <span class="sub">
-        <span class="course">${esc(t.course)}</span>
-        <span class="time ${late?'late':''}">${esc(when)}</span>
+  const when = done
+    ? "Completada" + (d ? " · venció "+fmtShort(d) : "")
+    : d ? (late ? "Venció "+fmtShort(d)+" · "+fmtTime(d) : fmtShort(d)+" · "+fmtTime(d)) : "Sin fecha";
+  const check = (done || isLate(t))
+    ? `<button class="check" role="checkbox" aria-checked="${done ? "true" : "false"}" data-id="${esc(t.id)}"
+         aria-label="${done ? "Marcar como pendiente" : "Marcar como completada"}"
+         title="${done ? "Marcar como pendiente" : "Marcar como completada"}">
+         <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+       </button>`
+    : "";
+  return `<div class="task ${done ? "is-done" : ""}" style="--c:${t.color};--ct:${tc}">
+    <a class="tasklink" href="${esc(t.url)}" target="_blank" rel="noopener">
+      <span class="swatch"></span>
+      <span class="body">
+        <span class="title">${esc(t.name)}</span>
+        <span class="sub">
+          <span class="course">${esc(t.course)}</span>
+          <span class="time ${late?'late':''}">${esc(when)}</span>
+        </span>
       </span>
-    </span>
-    <span class="chev">›</span>
-  </a>`;
+      ${check ? "" : `<span class="chev">›</span>`}
+    </a>
+    ${check}
+  </div>`;
 }
 
 function renderList(){
@@ -439,14 +486,21 @@ function renderList(){
     if(!da) return 1; if(!db) return -1;
     return da-db;
   });
-  const late = tasks.filter(isLate);
-  const upcoming = tasks.filter(t=>{ const d=parseDate(t.due); return d && !isLate(t); });
-  const nodate = tasks.filter(t=>!parseDate(t.due));
+  const pending = tasks.filter(t=>!isDone(t));
+  const done = tasks.filter(isDone).sort((a,b)=>{
+    const da = parseDate(a.due), db = parseDate(b.due);
+    if (!da && !db) return a.name.localeCompare(b.name);
+    if (!da) return 1; if (!db) return -1;
+    return db - da;
+  });
+  const late = pending.filter(isLate);
+  const upcoming = pending.filter(t=>{ const d=parseDate(t.due); return d && !isLate(t); });
+  const nodate = pending.filter(t=>!parseDate(t.due));
 
   let html = "";
   if (late.length){
     html += `<div class="dayhead hot"><h2>Atrasadas</h2><span>${late.length}</span></div>`;
-    html += late.map(taskCard).join("");
+    html += late.map(t=>taskCard(t,false)).join("");
   }
   const groups = new Map();
   for (const t of upcoming){
@@ -457,17 +511,27 @@ function renderList(){
   }
   for (const {d, items} of groups.values()){
     html += `<div class="dayhead"><h2>${esc(fmtShort(d))}</h2><span>${items.length} · ${esc(fmtLong(d))}</span></div>`;
-    html += items.map(taskCard).join("");
+    html += items.map(t=>taskCard(t,false)).join("");
   }
-  if (!html) html = `<div class="empty">No hay trabajos pendientes con este filtro.</div>`;
+  if (!html && !nodate.length){
+    html = `<div class="empty">${done.length ? "Todo lo pendiente está completado." : "No hay trabajos pendientes con este filtro."}</div>`;
+  }
   $("#list").innerHTML = html;
 
   if (nodate.length){
     $("#noDateWrap").innerHTML = `<div class="dayhead"><h2>Sin fecha</h2><span>${nodate.length}</span></div>` +
-      nodate.map(taskCard).join("") +
+      nodate.map(t=>taskCard(t,false)).join("") +
       `<div class="note">Carpetas de entrega abiertas sin plazo publicado. Se moverán a una fecha cuando el profesorado la fije.</div>`;
   } else {
     $("#noDateWrap").innerHTML = "";
+  }
+
+  if (done.length){
+    $("#doneWrap").innerHTML = `<div class="dayhead done"><h2>Completadas</h2><span>${done.length}</span></div>` +
+      done.map(t=>taskCard(t,true)).join("") +
+      `<div class="note">Las completadas se guardan solo en este dispositivo.</div>`;
+  } else {
+    $("#doneWrap").innerHTML = "";
   }
 }
 
@@ -477,7 +541,7 @@ function renderCalendar(){
   const first = new Date(y,m,1);
   let start = (first.getDay()+6)%7;
   const days = new Date(y,m+1,0).getDate();
-  const tasks = tasksOf();
+  const tasks = tasksOf().filter(t=>!isDone(t));
   let html = DAYS_SHORT.map(d=>`<div class="dow">${d}</div>`).join("");
   for (let i=0;i<start;i++) html += `<div class="cell out"></div>`;
   const today = new Date();
@@ -541,6 +605,11 @@ async function load(force){
     if (!r.ok) throw new Error(r.status);
     const j = await r.json();
     if (j && Array.isArray(j.tasks)) DATA = j;
+    if (j && Array.isArray(j.tasks) && j.tasks.length){
+      const ids = new Set(j.tasks.map(t=>String(t.id)));
+      const pruned = [...DONE].filter(id=>ids.has(id));
+      if (pruned.length !== DONE.size){ DONE = new Set(pruned); saveDone(); }
+    }
     renderAll();
   } catch(e){
     $("#updated").innerHTML = `No se pudo cargar <span class="stale">(sin conexión)</span>`;
@@ -560,6 +629,18 @@ $("#todayBtn").onclick = ()=>{ calDate = new Date(); selectedDay = new Date(); r
 
 const bar = $("#stickybar");
 addEventListener("scroll", ()=>{ bar.classList.toggle("scrolled", scrollY > 6); }, {passive:true});
+
+document.addEventListener("click", (e)=>{
+  const btn = e.target.closest(".check");
+  if (!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const id = btn.dataset.id;
+  if (DONE.has(id)) DONE.delete(id); else DONE.add(id);
+  saveDone();
+  if (navigator.vibrate) navigator.vibrate(8);
+  renderAll();
+});
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
