@@ -1,4 +1,4 @@
-const CACHE = "aules-v4";
+const CACHE = "aules-v5";
 const SHELL = [
   "./index.html",
   "./horario.html",
@@ -25,8 +25,21 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
 
-  // Datos: red primero, caché como respaldo (permite ver la última versión sin conexión)
+  // Páginas: red primero, para que las novedades lleguen al instante.
+  if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
+    e.respondWith(
+      fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy));
+        return res;
+      }).catch(() => caches.match(req).then((hit) => hit || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  // Datos: red primero, caché como respaldo.
   if (url.pathname.endsWith("/data.json")) {
     e.respondWith(
       fetch(req).then((res) => {
@@ -38,12 +51,12 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // Resto: caché primero
+  // Resto (CSS, iconos, horario): caché primero.
   e.respondWith(
     caches.match(req).then((hit) => hit || fetch(req).then((res) => {
       const copy = res.clone();
       caches.open(CACHE).then((c) => c.put(req, copy));
       return res;
-    }).catch(() => caches.match("./index.html")))
+    }))
   );
 });
