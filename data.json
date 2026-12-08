@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T20:04:27+01:00",
+  "updated": "2026-12-08T18:00:22+01:00",
   "student": "Aules | Proyectos",
   "group": "2CFMIL",
   "source": "https://aules.edu.gva.es/fp/",
@@ -67,14 +67,6 @@
       "color": "#0080FF",
       "due": "2026-12-05T23:59+01:00",
       "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11484687"
-    },
-    {
-      "id": "11561498",
-      "name": "MAIL: Resum oral en anglès",
-      "course": "Servicis en xarxa",
-      "color": "#F0F0C8",
-      "due": "2026-12-07T23:59+01:00",
-      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11561498"
     },
     {
       "id": "12088788",
