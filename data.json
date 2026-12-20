@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T18:00:17+01:00",
+  "updated": "2026-12-20T21:26:16+01:00",
   "student": "Aules | Proyectos",
   "group": "2CFMIL",
   "source": "https://aules.edu.gva.es/fp/",
@@ -53,28 +53,36 @@
       "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11484687"
     },
     {
-      "id": "11561710",
-      "name": "Monitorització",
-      "course": "Seguretat informàtica",
-      "color": "#80FFFF",
-      "due": "2026-12-16T23:59+01:00",
-      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11561710"
+      "id": "11415764",
+      "name": "U02 · E1",
+      "course": "Aplicacions web",
+      "color": "#B4B464",
+      "due": "2026-12-17T09:10+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11415764"
     },
     {
-      "id": "11561500",
-      "name": "Servidor mail",
-      "course": "Servicis en xarxa",
-      "color": "#F0F0C8",
-      "due": "2026-12-17T23:59+01:00",
-      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11561500"
+      "id": "12152106",
+      "name": "U02 · E2",
+      "course": "Aplicacions web",
+      "color": "#B4B464",
+      "due": "2026-12-17T09:10+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=12152106"
     },
     {
-      "id": "11484882",
-      "name": "P6_Domini_nogui_WAC_RSAT (en PROXMOX)",
-      "course": "Sistemes operatius en xarxa",
-      "color": "#0080FF",
-      "due": "2026-12-19T12:23+01:00",
-      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11484882"
+      "id": "12152107",
+      "name": "U02 · E3",
+      "course": "Aplicacions web",
+      "color": "#B4B464",
+      "due": "2026-12-17T09:10+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=12152107"
+    },
+    {
+      "id": "11485660",
+      "name": "OPC3_Python_Nadal",
+      "course": "Mòdul optatiu",
+      "color": "#64AA96",
+      "due": "2026-12-21T23:59+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11485660"
     },
     {
       "id": "11485619",
@@ -83,6 +91,38 @@
       "color": "#64AA96",
       "due": "2026-12-21T23:59+01:00",
       "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11485619"
+    },
+    {
+      "id": "12170548",
+      "name": "DOSSIER DE RECUPERACIO IPE I",
+      "course": "Itinerari per a l'ocupabilitat II",
+      "color": "#96DC96",
+      "due": "2026-12-25T00:00+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=12170548"
+    },
+    {
+      "id": "11484882",
+      "name": "P6_Domini_nogui_WAC_RSAT (en PROXMOX) (i per parelles)",
+      "course": "Sistemes operatius en xarxa",
+      "color": "#0080FF",
+      "due": "2027-01-08T23:59+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11484882"
+    },
+    {
+      "id": "12154027",
+      "name": "Actividad 2: Entrega Glosario y Redacción Documental (ver documental Audi o Volkswagen)",
+      "course": "Sostenibilitat aplicada",
+      "color": "#FF8080",
+      "due": "2027-01-10T23:59+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=12154027"
+    },
+    {
+      "id": "11484881",
+      "name": "OPC5_PS_AD_Cas_Practic",
+      "course": "Sistemes operatius en xarxa",
+      "color": "#0080FF",
+      "due": "2027-01-24T12:23+01:00",
+      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11484881"
     },
     {
       "id": "12087944",
@@ -99,14 +139,6 @@
       "color": "#B4B464",
       "due": null,
       "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11415779"
-    },
-    {
-      "id": "11415764",
-      "name": "U02 · Entrega",
-      "course": "Aplicacions web",
-      "color": "#B4B464",
-      "due": null,
-      "url": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=11415764"
     },
     {
       "id": "11415924",
